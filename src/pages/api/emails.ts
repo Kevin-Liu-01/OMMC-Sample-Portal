@@ -29,8 +29,9 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<Data | Record<string, string>>
 ) {
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
+  // HEAD is GET without a body, so it goes through the same sign-in check.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.setHeader("Allow", "GET, HEAD");
     return res.status(405).json({ message: "Method not allowed" });
   }
 
