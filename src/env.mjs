@@ -25,6 +25,8 @@ const server = z.object({
   DISCORD_CLIENT_SECRET: z.string().min(1),
   FIREBASE_CLIENT_EMAIL: z.string().min(1),
   FIREBASE_PRIVATE_KEY: z.string().min(1),
+  // Comma-separated admin email addresses. Unset means no admins.
+  ADMIN_EMAILS: z.string().optional(),
 });
 
 /**
@@ -53,6 +55,7 @@ const processEnv = {
   DISCORD_CLIENT_SECRET: process.env.DISCORD_CLIENT_SECRET,
   FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL,
   FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY,
+  ADMIN_EMAILS: process.env.ADMIN_EMAILS,
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:
     process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,

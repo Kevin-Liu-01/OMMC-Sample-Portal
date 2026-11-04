@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import firestore from "../../firebase";
+import { getServerSession } from "next-auth";
+
+import { isAdmin } from "~/server/admins";
+import { authOptions } from "~/server/auth";
+import { firestore } from "~/server/db";
 
 type Data =
   | {
@@ -29,12 +33,23 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<Data | UserData>
 ) {
-  try {
-    // Create a reference to the user's collection
-    const userCollectionRef = firestore.collection("data");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ message: "Method not allowed" });
+  }
 
-    // Get all documents in the collection
-    const snapshot = await userCollectionRef.get();
+  const session = await getServerSession(req, res, authOptions);
+  if (!session?.user.email) {
+    return res.status(401).json({ message: "Sign in required" });
+  }
+
+  try {
+    const collection = firestore.collection("data");
+
+    // Admins read every team. Everyone else reads only their own submission.
+    const snapshot = isAdmin(session)
+      ? await collection.get()
+      : await collection.where("email", "==", session.user.email).get();
 
     // Create an object to hold the user data
     const userData: UserData = {};

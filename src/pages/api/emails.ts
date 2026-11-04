@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import firestore from "../../firebase";
+import { getServerSession } from "next-auth";
+
+import { isAdmin } from "~/server/admins";
+import { authOptions } from "~/server/auth";
+import { firestore } from "~/server/db";
 
 type Data =
   | {
@@ -25,6 +29,19 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<Data | Record<string, string>>
 ) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ message: "Method not allowed" });
+  }
+
+  const session = await getServerSession(req, res, authOptions);
+  if (!session) {
+    return res.status(401).json({ message: "Sign in required" });
+  }
+  if (!isAdmin(session)) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
   try {
     // Create a reference to the user's collection
     const userCollectionRef = firestore.collection("users");

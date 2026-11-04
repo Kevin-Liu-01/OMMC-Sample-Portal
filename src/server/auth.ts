@@ -10,6 +10,7 @@ import DiscordProvider from "next-auth/providers/discord";
 import GoogleProvider from "next-auth/providers/google";
 
 import { env } from "~/env.mjs";
+import { isAdminEmail } from "~/server/admins";
 import { firestore } from "~/server/db";
 
 /**
@@ -40,6 +41,18 @@ declare module "next-auth" {
  */
 export const authOptions: NextAuthOptions = {
   callbacks: {
+    // Admin rights follow the account's stored email address, so an admin
+    // account must sign in with that same address, verified by the provider.
+    signIn({ user, account, profile }) {
+      if (!isAdminEmail(user.email) && !isAdminEmail(profile?.email)) {
+        return true;
+      }
+      const verified =
+        account?.provider === "discord"
+          ? (profile as { verified?: boolean }).verified
+          : (profile as { email_verified?: boolean }).email_verified;
+      return verified === true && profile?.email === user.email;
+    },
     session({ session, user }) {
       if (session.user) {
         session.user.id = user.id;

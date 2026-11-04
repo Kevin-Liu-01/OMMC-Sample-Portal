@@ -1,4 +1,4 @@
-import { useSession } from "next-auth/react";
+import { useState } from "react";
 import { XIcon, UploadIcon } from "@heroicons/react/solid";
 
 interface Props {
@@ -14,7 +14,8 @@ const Modal: React.FC<Props> = ({
   teamName,
   showConfetti,
 }) => {
-  const { data: session } = useSession();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   //Get all stored states from local storage
   const teamMember = localStorage.getItem("TEAM_MEMBER");
   const started = localStorage.getItem("STARTED");
@@ -22,31 +23,50 @@ const Modal: React.FC<Props> = ({
   const q2 = localStorage.getItem("Q2");
   const q3 = localStorage.getItem("Q3");
 
-  const submissionHandler = async () => {
+  const close = () => {
+    setError(null);
     setShowModal(false);
-    showConfetti(true);
-    //Submit to database
-    await fetch("/api/submit", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        teamMember: teamMember,
-        teamName: teamName,
-        started: started,
-        q1: q1,
-        q2: q2,
-        q3: q3,
-        username: session?.user.name || "",
-        email: session?.user.email || "",
-        image: session?.user.image || "",
-      }),
-    }).then((res) => res.json());
+  };
 
-    setTimeout(() => {
-      showConfetti(false);
-    }, 2000);
+  const submissionHandler = async () => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      // The server takes name, email and image from the session.
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          teamMember: teamMember,
+          teamName: teamName,
+          started: started,
+          q1: q1,
+          q2: q2,
+          q3: q3,
+        }),
+      });
+
+      if (!res.ok) {
+        setError(
+          res.status === 401
+            ? "You are signed out. Sign in again, then submit."
+            : "Your answers were not saved. Please try again."
+        );
+        return;
+      }
+
+      setShowModal(false);
+      showConfetti(true);
+      setTimeout(() => {
+        showConfetti(false);
+      }, 2000);
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   type Member = {
@@ -68,7 +88,7 @@ const Modal: React.FC<Props> = ({
                   </h3>
                   <button
                     className="float-right ml-auto border-0 bg-transparent p-1 text-3xl font-semibold leading-none outline-none focus:outline-none"
-                    onClick={() => setShowModal(false)}
+                    onClick={close}
                   >
                     <XIcon className="block h-6 w-6 bg-transparent text-2xl text-slate-900 outline-none focus:outline-none dark:text-slate-300" />
                   </button>
@@ -93,6 +113,14 @@ const Modal: React.FC<Props> = ({
                         ))
                       }
                     </div>
+                    {error ? (
+                      <p
+                        role="alert"
+                        className="mt-4 rounded-lg bg-red-100 px-3 py-2 text-base text-red-700 dark:bg-red-900/40 dark:text-red-300"
+                      >
+                        {error}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 {/*footer*/}
@@ -100,16 +128,18 @@ const Modal: React.FC<Props> = ({
                   <button
                     className="background-transparent mr-1 mb-1 px-6 py-2 text-sm font-bold uppercase text-red-500 outline-none transition-all duration-150 ease-linear hover:text-red-600 focus:outline-none"
                     type="button"
-                    onClick={() => setShowModal(false)}
+                    onClick={close}
                   >
                     Close
                   </button>
                   <button
-                    className="mr-1 mb-1 flex flex-row items-center rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold uppercase text-white shadow outline-none transition-all duration-150 ease-linear hover:bg-emerald-600 hover:shadow-lg focus:outline-none active:bg-emerald-600"
+                    className="mr-1 mb-1 flex flex-row items-center rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold uppercase text-white shadow outline-none transition-all duration-150 ease-linear hover:bg-emerald-600 hover:shadow-lg focus:outline-none active:bg-emerald-600 disabled:opacity-60"
                     type="submit"
-                    onClick={() => submissionHandler()}
+                    disabled={submitting}
+                    onClick={() => void submissionHandler()}
                   >
-                    <UploadIcon className="mr-2 h-5 w-5 " /> Submit
+                    <UploadIcon className="mr-2 h-5 w-5 " />{" "}
+                    {submitting ? "Submitting..." : "Submit"}
                   </button>
                 </div>
               </div>
