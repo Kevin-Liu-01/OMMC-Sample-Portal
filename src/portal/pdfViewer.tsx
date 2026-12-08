@@ -58,7 +58,6 @@ const PDFViewer = () => {
         </button>
         <button
           className={`${
-            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
             buttonEffect2 && "animate-wiggle"
           } flex items-center rounded-lg bg-gray-100 px-2 py-1 text-sm duration-150 hover:scale-105 dark:bg-gray-800 lg:text-base`}
           onClick={() => {

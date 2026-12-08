@@ -102,7 +102,7 @@ const Modal: React.FC<Props> = ({
                     </p>{" "}
                     <div className="mt-2 flex flex-row gap-2">
                       {
-                        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+                        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
                         JSON.parse(teamMember!).map((member: Member) => (
                           <p
                             className="rounded-lg bg-gray-200 px-2 py-1 text-sm dark:bg-gray-800"
