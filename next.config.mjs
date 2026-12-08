@@ -10,9 +10,19 @@
 const config = {
   reactStrictMode: true,
   images: {
-    domains: ["cdn.discordapp.com", "upload.wikimedia.org"],
-
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+        port: "",
+        pathname: "/**",
+      },
       {
         protocol: "https",
         hostname: "avatars.githubusercontent.com",
@@ -38,6 +48,12 @@ const config = {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.
     ignoreDuringBuilds: true,
+  },
+  // pdfjs-dist lists canvas as an optional Node renderer. The PDF viewer runs
+  // only in the browser, so keep canvas out of the bundles.
+  webpack: (config) => {
+    config.resolve.alias.canvas = false;
+    return config;
   },
   /**
    * If you have the "experimental: { appDir: true }" setting enabled, then you

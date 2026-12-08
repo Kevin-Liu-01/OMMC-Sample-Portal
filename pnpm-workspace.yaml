@@ -1,0 +1,20 @@
+# pnpm 12 reads settings only from this file and ignores the "pnpm" field in
+# package.json. pnpm 9, which Vercel may pick for this lockfile, reads
+# overrides only from package.json. Keep the overrides here and in package.json
+# identical, or a frozen install fails. pnpm 9 also refuses this file without a
+# packages field.
+packages:
+  - "."
+
+# The app never needs these install scripts: canvas is pdfjs-dist's optional
+# Node renderer (PDFs render in the browser), and the other two are postinstall
+# checks.
+allowBuilds:
+  '@firebase/util': false
+  canvas: false
+  protobufjs: false
+
+overrides:
+  # next 15.5.29 pins postcss 8.4.31 (GHSA-6g55-p6wh-862q and others); no
+  # next 15 release moves it. Drop this once next itself ships postcss >= 8.5.23.
+  next>postcss: ^8.5.23

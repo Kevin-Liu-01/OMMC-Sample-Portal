@@ -16,22 +16,22 @@
     "@trpc/next": "^10.18.0",
     "@trpc/react-query": "^10.18.0",
     "@trpc/server": "^10.18.0",
-    "firebase-admin": "^11.5.0",
+    "firebase-admin": "^14.5.1",
     "heroicons": "^1.0.6",
     "i": "^0.3.7",
-    "next": "^13.2.4",
-    "next-auth": "^4.20.1",
+    "next": "^15.5.29",
+    "next-auth": "^4.24.15",
     "next-themes": "^0.2.1",
     "npm": "^9.6.4",
     "react": "18.2.0",
     "react-confetti": "^6.1.0",
     "react-dom": "18.2.0",
-    "react-pdf": "^6.2.2",
+    "react-pdf": "^9.2.1",
     "react-slider": "^2.0.4",
     "react-typing-effect": "^2.0.5",
     "superjson": "1.9.1",
     "typewriter-effect": "^2.19.0",
-    "zod": "^3.20.6"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/eslint": "^8.21.1",
@@ -39,20 +39,24 @@
     "@types/prettier": "^2.7.2",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
-    "@types/react-pdf": "^6.2.0",
     "@types/react-slider": "^1.3.1",
     "@types/react-typing-effect": "^2.0.3",
     "@typescript-eslint/eslint-plugin": "^5.53.0",
     "@typescript-eslint/parser": "^5.53.0",
     "autoprefixer": "^10.4.7",
     "eslint": "^8.34.0",
-    "eslint-config-next": "^13.2.1",
-    "postcss": "^8.4.14",
+    "eslint-config-next": "^15.5.29",
+    "postcss": "^8.5.23",
     "prettier": "^2.8.1",
     "prettier-plugin-tailwindcss": "^0.2.1",
     "tailwindcss": "^3.2.0",
-    "tailwindcss-bg-patterns": "^0.2.0",
-    "typescript": "^4.9.5"
+    "tailwindcss-bg-patterns": "^0.3.0",
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "^8.5.23"
+    }
   },
   "ct3aMetadata": {
     "initVersion": "7.7.0"

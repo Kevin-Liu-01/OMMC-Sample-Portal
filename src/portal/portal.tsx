@@ -1,5 +1,9 @@
-import PDFViewer from "./pdfViewer";
+import dynamic from "next/dynamic";
+
 import Test from "./test";
+
+// PDF.js runs only in the browser, so the viewer skips server rendering.
+const PDFViewer = dynamic(() => import("./pdfViewer"), { ssr: false });
 
 const Portal = () => {
   return (
